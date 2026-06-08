@@ -5,6 +5,7 @@ from ...shipping import models
 from ..core import ResolveInfo
 from ..core.connection import create_connection_slice, filter_connection_queryset
 from ..core.context import ChannelContext, get_database_connection_name
+from ..core.descriptions import ADDED_IN_322
 from ..core.doc_category import DOC_CATEGORY_SHIPPING
 from ..core.fields import FilterConnectionField, PermissionsField
 from ..core.utils import from_global_id_or_error
@@ -25,8 +26,12 @@ from .mutations.delivery_options_calculate import DeliveryOptionsCalculate
 from .mutations.shipping_method_channel_listing_update import (
     ShippingMethodChannelListingUpdate,
 )
-from .resolvers import resolve_shipping_zones
-from .types import ShippingZone, ShippingZoneCountableConnection
+from .resolvers import resolve_shipping_zone_summary, resolve_shipping_zones
+from .types import (
+    ShippingZone,
+    ShippingZoneCountableConnection,
+    ShippingZoneSummary,
+)
 
 
 class ShippingQueries(graphene.ObjectType):
@@ -54,6 +59,17 @@ class ShippingQueries(graphene.ObjectType):
         permissions=[ShippingPermissions.MANAGE_SHIPPING],
         doc_category=DOC_CATEGORY_SHIPPING,
     )
+    shipping_zone_summary = PermissionsField(
+        ShippingZoneSummary,
+        channel=graphene.String(
+            description="Slug of a channel for which the summary should be returned."
+            + ADDED_IN_322
+        ),
+        description="Summary of shipping zone configuration." + ADDED_IN_322,
+        required=True,
+        permissions=[ShippingPermissions.MANAGE_SHIPPING],
+        doc_category=DOC_CATEGORY_SHIPPING,
+    )
 
     @staticmethod
     def resolve_shipping_zone(_root, info: ResolveInfo, *, id, channel=None):
@@ -76,6 +92,10 @@ class ShippingQueries(graphene.ObjectType):
         return create_connection_slice(
             qs, info, kwargs, ShippingZoneCountableConnection
         )
+
+    @staticmethod
+    def resolve_shipping_zone_summary(_root, info: ResolveInfo, *, channel=None):
+        return resolve_shipping_zone_summary(info, channel)
 
 
 class ShippingMutations(graphene.ObjectType):

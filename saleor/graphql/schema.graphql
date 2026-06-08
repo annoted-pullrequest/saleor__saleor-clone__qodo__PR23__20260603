@@ -308,6 +308,22 @@ type Query {
     last: Int
   ): ShippingZoneCountableConnection @doc(category: "Shipping")
 
+  """
+  Summary of shipping zone configuration.
+  
+  Added in Saleor 3.22.
+  
+  Requires one of the following permissions: MANAGE_SHIPPING.
+  """
+  shippingZoneSummary(
+    """
+    Slug of a channel for which the summary should be returned.
+    
+    Added in Saleor 3.22.
+    """
+    channel: String
+  ): ShippingZoneSummary! @doc(category: "Shipping")
+
   """List of the shop's categories."""
   categories(
     """Filtering options for categories."""
@@ -4072,6 +4088,50 @@ type ShippingZoneCountableEdge @doc(category: "Shipping") {
 
   """A cursor for use in pagination."""
   cursor: String!
+}
+
+type ShippingZoneSummary @doc(category: "Shipping") {
+  """
+  Total number of shipping zones.
+  
+  Added in Saleor 3.22.
+  """
+  totalCount: Int!
+
+  """
+  Number of default shipping zones.
+  
+  Added in Saleor 3.22.
+  """
+  defaultCount: Int!
+
+  """
+  Number of shipping methods assigned to the zones.
+  
+  Added in Saleor 3.22.
+  """
+  methodCount: Int!
+
+  """
+  Number of channel assignments for the zones.
+  
+  Added in Saleor 3.22.
+  """
+  channelCount: Int!
+
+  """
+  Number of country assignments for the zones.
+  
+  Added in Saleor 3.22.
+  """
+  countryCount: Int!
+
+  """
+  Channel slug used to scope the summary.
+  
+  Added in Saleor 3.22.
+  """
+  channelSlug: String
 }
 
 """

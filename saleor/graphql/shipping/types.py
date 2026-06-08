@@ -17,7 +17,11 @@ from ..core.context import (
     ChannelQsContext,
     get_database_connection_name,
 )
-from ..core.descriptions import DEFAULT_DEPRECATION_REASON, RICH_CONTENT
+from ..core.descriptions import (
+    ADDED_IN_322,
+    DEFAULT_DEPRECATION_REASON,
+    RICH_CONTENT,
+)
 from ..core.doc_category import DOC_CATEGORY_SHIPPING
 from ..core.fields import ConnectionField, JSONString, PermissionsField
 from ..core.tracing import traced_resolver
@@ -420,6 +424,36 @@ class ShippingZoneCountableConnection(CountableConnection):
     class Meta:
         doc_category = DOC_CATEGORY_SHIPPING
         node = ShippingZone
+
+
+class ShippingZoneSummary(BaseObjectType):
+    total_count = graphene.Int(
+        required=True,
+        description="Total number of shipping zones." + ADDED_IN_322,
+    )
+    default_count = graphene.Int(
+        required=True,
+        description="Number of default shipping zones." + ADDED_IN_322,
+    )
+    method_count = graphene.Int(
+        required=True,
+        description="Number of shipping methods assigned to the zones."
+        + ADDED_IN_322,
+    )
+    channel_count = graphene.Int(
+        required=True,
+        description="Number of channel assignments for the zones." + ADDED_IN_322,
+    )
+    country_count = graphene.Int(
+        required=True,
+        description="Number of country assignments for the zones." + ADDED_IN_322,
+    )
+    channel_slug = graphene.String(
+        description="Channel slug used to scope the summary." + ADDED_IN_322
+    )
+
+    class Meta:
+        doc_category = DOC_CATEGORY_SHIPPING
 
 
 class ShippingMethodsPerCountry(BaseObjectType):
